@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Обращение #{{ req.id }} | Camunda Approval Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo">CAMUNDA APPROVAL</a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">К списку</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="breadcrumbs">
+            <a href="/">Главная</a> / Обращение #{{ req.id }}
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 2rem;">
+                <div>
+                    <h1 style="margin-bottom: 0.5rem;">{{ req.title }}</h1>
+                    <span class="status-badge status-{{ req.status|lower|replace(' ', '-') }}" style="font-size: 1rem; padding: 0.4rem 1rem;">
+                        Статус: {{ req.status }}
+                    </span>
+                </div>
+                <div style="text-align: right;">
+                    <small style="color: var(--text-muted);">ID: #{{ req.id }}</small><br>
+                    <small style="color: var(--text-muted);">Создано: {{ req.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                </div>
+            </div>
+
+            <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid var(--primary-color);">
+                <h3 style="margin-bottom: 0.5rem; color: var(--text-main);">Описание задачи</h3>
+                <p style="white-space: pre-wrap; color: var(--text-main);">{{ req.description }}</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                <div style="background: #f8fafc; padding: 1rem; border-radius: 8px;">
+                    <h4 style="margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Комментарий исполнителя</h4>
+                    <p style="color: var(--text-main);">{{ req.executor_comment or 'Нет комментариев' }}</p>
+                </div>
+                <div style="background: #f8fafc; padding: 1rem; border-radius: 8px;">
+                    <h4 style="margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Комментарий согласующего</h4>
+                    <p style="color: var(--text-main);">{{ req.approver_comment or 'Нет комментариев' }}</p>
+                </div>
+            </div>
+
+            <div class="actions-grid">
+                {% if role == 'Исполнитель' %}
+                    {% if req.status == 'Новое' %}
+                        <form method="post" style="grid-column: span 1;">
+                            <input type="hidden" name="action" value="take_work">
+                            <button type="submit" class="btn btn-success" style="width: 100%; height: 100%;">Взять в работу</button>
+                        </form>
+                    {% elif req.status == 'В работе' %}
+                        <form method="post" style="grid-column: span 1;">
+                            <input type="hidden" name="action" value="submit_to_approve">
+                            <button type="submit" class="btn btn-primary" style="width: 100%; height: 100%;">Отправить на согласование</button>
+                        </form>
+                    {% elif req.status == 'Согласовано' %}
+                        <form method="post" style="grid-column: span 1;">
+                            <input type="hidden" name="action" value="finalize">
+                            <button type="submit" class="btn btn-success" style="width: 100%; height: 100%;">Завершить работу</button>
+                        </form>
+                    {% elif req.status in ['В работе', 'На согласовании'] %}
+                        <form method="post" style="grid-column: span 1;">
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn btn-danger" style="width: 100%; height: 100%;">Отклонить / Отменить</button>
+                        </form>
+                    {% endif %}
+
+                {% elif role == 'Согласующий' and req.status == 'На согласовании' %}
+                    <form method="post" style="grid-column: span 1;">
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="btn btn-success" style="width: 100%; height: 100%;">Согласовать</button>
+                    </form>
+                    <form method="post" style="grid-column: span 1;">
+                        <input type="hidden" name="action" value="disapprove">
+                        <button type="submit" class="btn btn-danger" style="width: 100%; height: 100%;">Отправить на доработку</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Camunda Approval Manager.</p>
+    </footer>
+</body>
+</html>

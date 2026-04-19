@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Кабинет пользователя | Camunda Approval Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo">CAMUNDA APPROVAL</a>
+            
+            <nav class="nav-links">
+                <a href="/" class="nav-link">Мои обращения</a>
+                {% if user.role == 'Администратор' %}
+                <a href="/requests/all" class="nav-link">Все обращения</a>
+                {% endif %}
+                
+                <div class="user-info">
+                    <div class="user-avatar">{{ user.username[:1].upper() }}</div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9rem;">{{ user.username }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">{{ user.role }}</div>
+                    </div>
+                    <a href="/logout" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Выход</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="breadcrumbs">
+            <a href="/">Главная</a> / Кабинет
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Реестр обращений</h2>
+                {% if user.role == 'Заявитель' %}
+                <a href="/requests/create" class="btn btn-primary">+ Создать обращение</a>
+                {% endif %}
+            </div>
+
+            {% if requests %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Описание</th>
+                            <th>Статус</th>
+                            <th>Дата создания</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td><strong>#{{ req.id }}</strong></td>
+                            <td>{{ req.title }}</td>
+                            <td style="color: var(--text-muted);">{{ req.description[:50] }}...</td>
+                            <td>
+                                <span class="status-badge status-{{ req.status|lower|replace(' ', '-') }}">
+                                    {{ req.status }}
+                                </span>
+                            </td>
+                            <td>{{ req.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>
+                                <a href="/requests/{{ req.id }}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Открыть</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                Обращений не найдено.
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Camunda Approval Manager. Портфолио проекта.</p>
+    </footer>
+</body>
+</html>

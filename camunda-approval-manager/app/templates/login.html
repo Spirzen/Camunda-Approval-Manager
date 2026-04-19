@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в Camunda Approval Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        function fillRole(roleData) {
+            document.getElementById('username').value = roleData.username;
+            document.getElementById('password').value = roleData.password;
+            // Автоматический вход через секунду для удобства
+            setTimeout(() => {
+                document.querySelector('form').submit();
+            }, 500);
+        }
+    </script>
+</head>
+<body class="login-wrapper">
+    <div class="card login-card">
+        <h2 style="text-align: center;">Вход в систему</h2>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: center;">
+                    {{ messages[0] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="post">
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input type="text" id="username" name="username" placeholder="Введите логин" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" placeholder="Введите пароль" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Войти в систему</button>
+        </form>
+
+        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid var(--border-color);">
+        
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 1rem;">
+            Быстрый вход (демо-режим):
+        </p>
+        
+        <div class="role-cards">
+            <div class="role-btn" onclick="fillRole({username: 'zaya', password: 'zaya'})">
+                <span class="role-title">Заявитель</span>
+                <span class="role-creds">zaya / zaya</span>
+            </div>
+            <div class="role-btn" onclick="fillRole({username: 'isp', password: 'isp'})">
+                <span class="role-title">Исполнитель</span>
+                <span class="role-creds">isp / isp</span>
+            </div>
+            <div class="role-btn" onclick="fillRole({username: 'sogl', password: 'sogl'})">
+                <span class="role-title">Согласующий</span>
+                <span class="role-creds">sogl / sogl</span>
+            </div>
+            <div class="role-btn" onclick="fillRole({username: 'admin', password: 'admin'})">
+                <span class="role-title">Администратор</span>
+                <span class="role-creds">admin / admin</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

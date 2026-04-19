@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  camunda:
+    image: camunda/camunda-bpm-platform:7.20.0 
+    ports:
+      - "8080:8080"
+    environment:
+      - CAMUNDA_DB_URL=jdbc:h2:file:/opt/camunda/data/h2/db;DB_CLOSE_DELAY=-1
+      - CAMUNDA_DB_DRIVER=org.h2.Driver
+      # Для безопасности можно включить авторизацию, но для локального режима оставим открытым
+      # Если нужна авторизация, раскомментируйте ниже и настройте пользователей
+      # - CAMUNDA_ENGINE_DEFAULT_TENANT_ID=default
+    volumes:
+      - ./bpmn:/opt/camunda/data/deployments
+    networks:
+      - app-net
+
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - APP_SECRET_KEY=super_secret_key_for_session
+      - DB_PATH=/data/app.db
+      - CAMUNDA_BASE_URL=http://camunda:8080/engine-rest
+      - CAMUNDA_USER=admin
+      - CAMUNDA_PASSWORD=admin
+    volumes:
+      - .:/app
+      - ./data:/data
+      - ./bpmn:/opt/camunda/data/deployments
+    depends_on:
+      - camunda
+    networks:
+      - app-net
+
+networks:
+  app-net:
+    driver: bridge
